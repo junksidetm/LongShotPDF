@@ -73,6 +73,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
@@ -302,9 +303,10 @@ fun AboutScreen(
                             Image(
                                 painter = painterResource(id = R.drawable.app_logo),
                                 contentDescription = "App Logo",
+                                contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(150.dp)
-                                    .clip(RoundedCornerShape(32.dp))
+                                    .size(164.dp)
+                                    .clip(RoundedCornerShape(30.dp))
                             )
                         }
                     }

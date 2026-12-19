@@ -138,19 +138,14 @@ fun PickScreen(
 
                 Spacer(modifier = Modifier.height(28.dp))
 
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        FeatureRow(Icons.Filled.AutoAwesome, "Auto-picks the sharpest layout for your images")
-                        FeatureRow(Icons.Filled.CropRotate, "Reorder, crop, rotate & flip before exporting")
-                        FeatureRow(Icons.Filled.OfflineBolt, "100% offline — photos never leave your phone")
-                    }
+                com.mrdarksidetm.longshotpdf.ui.components.ExpressiveConnectedList(
+                    items = listOf(
+                        Triple(Icons.Filled.AutoAwesome, "Auto Layout", "Picks the sharpest layout for your images"),
+                        Triple(Icons.Filled.CropRotate, "Quick Edits", "Reorder, crop, rotate & flip before exporting"),
+                        Triple(Icons.Filled.OfflineBolt, "100% Offline", "Photos never leave your phone")
+                    )
+                ) { _, (icon, title, subtitle), _ ->
+                    FeatureRow(icon, title, subtitle)
                 }
 
                 if (!errorMessage.isNullOrBlank()) {
@@ -220,29 +215,39 @@ fun PickScreen(
 }
 
 @Composable
-private fun FeatureRow(icon: ImageVector, label: String) {
+private fun FeatureRow(icon: ImageVector, title: String, subtitle: String) {
     Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .size(44.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp)
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
             )
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Column {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

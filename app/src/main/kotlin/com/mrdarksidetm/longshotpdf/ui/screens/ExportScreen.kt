@@ -1,7 +1,8 @@
 package com.mrdarksidetm.longshotpdf.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Compress
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.ViewStream
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,12 +42,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mrdarksidetm.longshotpdf.domain.ImageItem
 import com.mrdarksidetm.longshotpdf.domain.PdfLayoutMath
 import com.mrdarksidetm.longshotpdf.domain.PdfMode
 import com.mrdarksidetm.longshotpdf.domain.QualityPreset
+import com.mrdarksidetm.longshotpdf.ui.components.ConnectedListRow
+import com.mrdarksidetm.longshotpdf.ui.components.ConnectedListSectionHeader
 import com.mrdarksidetm.longshotpdf.ui.theme.PillShape
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,108 +147,134 @@ fun ExportScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Auto-recommendation banner
+            // Auto-recommendation summary
             item {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(24.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        modifier = Modifier.padding(14.dp),
+                        modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                     ) {
-                        Icon(
-                            Icons.Filled.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Filled.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                         Column {
                             Text(
                                 text = "Auto-picked: ${recommendedMode.displayName}",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
                                 text = if (recommendedMode == PdfMode.LONG_PAGES) {
-                                    "${items.size} photo(s) exceed 1 PDF page height (${totalHeightPt} pt) — splitting into $longPages gapless pages keeps text sharp."
+                                    "${items.size} photo(s) exceed 1 PDF page height ($totalHeightPt pt) — splitting into $longPages gapless pages keeps text sharp."
                                 } else {
-                                    "${items.size} photo(s) fit cleanly on 1 sharp continuous page (${singleDims.widthPt} × ${singleDims.heightPt} pt)."
+                                    "${items.size} photo(s) fit cleanly on 1 sharp page (${singleDims.widthPt} × ${singleDims.heightPt} pt)."
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.86f)
                             )
                         }
                     }
                 }
             }
 
-            // Document name
+            // Document name group
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Document Name",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    OutlinedTextField(
-                        value = documentTitle,
-                        onValueChange = onTitleChange,
-                        singleLine = true,
-                        enabled = !isConverting,
-                        shape = RoundedCornerShape(16.dp),
-                        suffix = { Text(".pdf") },
+                Column {
+                    ConnectedListSectionHeader("Document Name")
+                    Surface(
+                        shape = RoundedCornerShape(28.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            // Page layout mode
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Page Layout",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    PdfMode.entries.forEach { mode ->
-                        val extra = when (mode) {
-                            PdfMode.SINGLE_PAGE -> "${singleDims.widthPt} × ${singleDims.heightPt} pt · 1 page"
-                            PdfMode.LONG_PAGES -> "595 pt wide · ~$longPages seamless ${if (longPages == 1) "page" else "pages"}"
-                            PdfMode.A4_PAGES -> "595 × 842 pt · Printable margins"
-                        }
-                        SelectableOptionCard(
-                            title = mode.displayName,
-                            description = "${mode.description}\n$extra",
-                            badge = if (mode == recommendedMode) "Best" else null,
-                            selected = mode == selectedMode,
+                    ) {
+                        OutlinedTextField(
+                            value = documentTitle,
+                            onValueChange = onTitleChange,
+                            singleLine = true,
                             enabled = !isConverting,
-                            onClick = { onModeSelected(mode) }
+                            shape = RoundedCornerShape(20.dp),
+                            suffix = { Text(".pdf") },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp)
                         )
                     }
                 }
             }
 
-            // Rendering quality
+            // Wallet-Flutter-style connected grouped list: Page Layout
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "Rendering Quality",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    QualityPreset.entries.forEach { quality ->
-                        SelectableOptionCard(
-                            title = quality.displayName,
-                            description = quality.explanation,
-                            badge = if (quality == QualityPreset.ORIGINAL) "Sharpest" else null,
-                            selected = quality == selectedQuality,
-                            enabled = !isConverting,
-                            onClick = { onQualitySelected(quality) }
-                        )
+                Column {
+                    ConnectedListSectionHeader("Page Layout")
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val modes = PdfMode.entries
+                        modes.forEachIndexed { index, mode ->
+                            val icon = when (mode) {
+                                PdfMode.SINGLE_PAGE -> Icons.Filled.Smartphone
+                                PdfMode.LONG_PAGES -> Icons.Filled.ViewStream
+                                PdfMode.A4_PAGES -> Icons.Filled.Description
+                            }
+                            val extra = when (mode) {
+                                PdfMode.SINGLE_PAGE -> "${singleDims.widthPt} × ${singleDims.heightPt} pt · 1 page"
+                                PdfMode.LONG_PAGES -> "595 pt wide · ~$longPages seamless ${if (longPages == 1) "page" else "pages"}"
+                                PdfMode.A4_PAGES -> "595 × 842 pt · Printable margins"
+                            }
+                            ConnectedOptionTile(
+                                index = index,
+                                lastIndex = modes.lastIndex,
+                                icon = icon,
+                                title = mode.displayName,
+                                subtitle = "${mode.description}\n$extra",
+                                badge = if (mode == recommendedMode) "Best" else null,
+                                selected = mode == selectedMode,
+                                enabled = !isConverting,
+                                onClick = { onModeSelected(mode) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Wallet-Flutter-style connected grouped list: Rendering Quality
+            item {
+                Column {
+                    ConnectedListSectionHeader("Rendering Quality")
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val qualities = QualityPreset.entries
+                        qualities.forEachIndexed { index, quality ->
+                            val icon = when (quality) {
+                                QualityPreset.ORIGINAL -> Icons.Filled.HighQuality
+                                QualityPreset.BALANCED -> Icons.Filled.Speed
+                                QualityPreset.COMPACT -> Icons.Filled.Compress
+                            }
+                            ConnectedOptionTile(
+                                index = index,
+                                lastIndex = qualities.lastIndex,
+                                icon = icon,
+                                title = quality.displayName,
+                                subtitle = quality.explanation,
+                                badge = if (quality == QualityPreset.ORIGINAL) "Sharpest" else null,
+                                selected = quality == selectedQuality,
+                                enabled = !isConverting,
+                                onClick = { onQualitySelected(quality) }
+                            )
+                        }
                     }
                 }
             }
@@ -245,7 +282,7 @@ fun ExportScreen(
             if (!errorMessage.isNullOrBlank()) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
                         onClick = onDismissError,
                         modifier = Modifier.fillMaxWidth()
@@ -254,7 +291,7 @@ fun ExportScreen(
                             text = errorMessage,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(14.dp)
+                            modifier = Modifier.padding(16.dp)
                         )
                     }
                 }
@@ -264,39 +301,51 @@ fun ExportScreen(
 }
 
 @Composable
-private fun SelectableOptionCard(
+private fun ConnectedOptionTile(
+    index: Int,
+    lastIndex: Int,
+    icon: ImageVector,
     title: String,
-    description: String,
+    subtitle: String,
     badge: String?,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    val container = if (selected) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val border = if (selected) {
-        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-    } else null
-
-    Surface(
-        onClick = onClick,
+    ConnectedListRow(
+        index = index,
+        lastIndex = lastIndex,
+        selected = selected,
         enabled = enabled,
-        shape = RoundedCornerShape(20.dp),
-        color = container,
-        border = border,
-        modifier = Modifier.fillMaxWidth()
+        onClick = onClick
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioButton(selected = selected, onClick = null)
-            Spacer(modifier = Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceContainerHighest
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (selected) MaterialTheme.colorScheme.onPrimary
+                    else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(14.dp))
+
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -304,7 +353,7 @@ private fun SelectableOptionCard(
                 ) {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (badge != null) {
@@ -323,18 +372,23 @@ private fun SelectableOptionCard(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = description,
+                    text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
             if (selected) {
                 Icon(
                     Icons.Filled.CheckCircle,
-                    contentDescription = null,
+                    contentDescription = "Selected",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(22.dp)
                 )
+            } else {
+                RadioButton(selected = false, onClick = null)
             }
         }
     }

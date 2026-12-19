@@ -35,3 +35,12 @@
 - **Release:** [`v2.0.0`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.0) (Release Title: `v2.0.0`)
 - **Workflow Run:** [Run #50529467896](https://github.com/junksidetm/LongShotPDF/actions/runs/50529467896) (`testReleaseUnitTest` + `assembleRelease` + `zipalign` + v1/v2/v3 signing passed first try)
 - **Deliverable:** `LongShotPDF-v2.0.0.apk` (`12,289,995` bytes)
+
+---
+### [v2.0.1 - Wallet-Flutter Connected Lists & Updated Vector App Logo] - 2026-12-20 01:08:00 IST
+- **Status:** Implemented & Pushing to CI
+- **Version Bump:** `2.0.0` (`versionCode 8`) -> `2.0.1` (`versionCode 9`).
+- **Key Changes:**
+  - Converted uploaded `LongShotPDF` SVG icon into pixel-faithful Android Vector Drawable (`app/src/main/res/drawable/app_logo.xml`, radial top highlight -> `#0078D4`, exact full-bleed phone/card/bracket geometry) and updated `AboutScreen.kt` logo display (`ContentScale.Crop`).
+  - Added `ui/components/ExpressiveConnectedList.kt` mirroring `Wallet-Flutter`'s June-style connected list (`28dp` outer / `8dp` inner / `2dp` gap + bouncy spring corner morphing on press).
+  - Updated `ExportScreen.kt` (Page Layout & Rendering Quality grouped lists with leading icon tiles), `PickScreen.kt` (feature list), and `ArrangeScreen.kt` (photo queue connected list) to use the connected list style.

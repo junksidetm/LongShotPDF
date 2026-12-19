@@ -148,7 +148,7 @@ fun ArrangeScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
                 ArrangeItemCard(
@@ -179,13 +179,10 @@ private fun ArrangeItemCard(
     onMoveDown: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .clickable(onClick = onTapEdit)
+    com.mrdarksidetm.longshotpdf.ui.components.ConnectedListRow(
+        index = index,
+        lastIndex = (total - 1).coerceAtLeast(0),
+        onClick = onTapEdit
     ) {
         Row(
             modifier = Modifier
