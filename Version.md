@@ -1,0 +1,30 @@
+# Version & Changelog History
+
+## Project: LongShotPDF
+**Repository:** `https://github.com/junksidetm/LongShotPDF`
+**Package:** `com.mrdarksidetm.longshotpdf`
+**Platform / UI:** Native Android (Kotlin + Jetpack Compose, Material 3 Expressive)
+**Workspace Rule:** Strict append-only history per `D:\code\GEMINI.md`
+
+---
+
+### [v2.0.0 - Standalone Repository, Strip-Tiled PDF Engine & 4-Step Flow] - 2026-12-20 00:55:00 IST
+- **Status:** Implemented & Pushing to CI
+- **Migration:** Graduated from `junksidetm/testing-ground/LongShotPDF` into dedicated repository `junksidetm/LongShotPDF`.
+- **Version Bump:** `1.1.0` (`versionCode 7`) -> `2.0.0` (`versionCode 8`).
+- **Key Changes:**
+  - **`domain/PdfLayoutMath.kt` & `domain/PdfConverterEngine.kt`:**
+    - Replaced full-image `BitmapFactory.decodeStream` (~150 MB / >32,767 px Skia break on `1080 × 34,842 px`) with bounded `2048 px` vertical strip decoding via `BitmapRegionDecoder` (plus safe fallback for unsupported codecs).
+    - Fixed `14,400 pt` bottom-clipping bug: `Single Page` mode scales width proportionally when height exceeds `14,400 pt`; `Long Pages (Best Quality)` keeps full `595 pt` width across gapless `14,400 pt` continuation pages; `A4 Pages` uses strip decoding for printable `595 × 842 pt` pages.
+    - Added EXIF orientation handling (`androidx.exifinterface:exifinterface:1.3.7`).
+    - Replaced fake quality presets with honest `Original` (100% raw strips), `Balanced` (~85% JPEG, max 1440 px), and `Compact` (~68% JPEG, max 960 px).
+    - Fixed `pageCount` read occurring after `pdfDocument.close()`.
+    - Auto-cleans old temporary PDFs in `filesDir/documents` on cold start.
+  - **`domain/ImageEdit.kt`:** Non-destructive per-image rotation, horizontal/vertical flip, and normalized crop rect mapped accurately into source pixels at PDF render time.
+  - **UI Flow (Material 3 Expressive):**
+    - `PickScreen` (clean cold-start entry with Photo Picker).
+    - `ArrangeScreen` (reorder up/down, delete, quick rotate, tap any photo to edit, single `Next`).
+    - `ImageEditorScreen` (draggable crop overlay, Rotate 90°, Flip L/R, Flip U/D, Reset, optional Prev/Next arrows).
+    - `ExportScreen` (smart auto-selected mode badge with manual override, Document Name, explained Quality cards).
+    - `DoneScreen` (animated checkmark + subtle 0.95s particle confetti burst + haptic feedback + single clean thumb-zone `Open PDF` / `Save to…` / `Share` bar + `Create Another PDF`).
+  - **Unit Tests:** `PdfLayoutMathTest.kt` verifying `1080 × 34,842 px` mode recommendation, single-page proportional scaling (`446 × 14,400 pt`), and 90° inverse strip mapping.
