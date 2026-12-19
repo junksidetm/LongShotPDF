@@ -44,3 +44,11 @@
   - Converted uploaded `LongShotPDF` SVG icon into pixel-faithful Android Vector Drawable (`app/src/main/res/drawable/app_logo.xml`, radial top highlight -> `#0078D4`, exact full-bleed phone/card/bracket geometry) and updated `AboutScreen.kt` logo display (`ContentScale.Crop`).
   - Added `ui/components/ExpressiveConnectedList.kt` mirroring `Wallet-Flutter`'s June-style connected list (`28dp` outer / `8dp` inner / `2dp` gap + bouncy spring corner morphing on press).
   - Updated `ExportScreen.kt` (Page Layout & Rendering Quality grouped lists with leading icon tiles), `PickScreen.kt` (feature list), and `ArrangeScreen.kt` (photo queue connected list) to use the connected list style.
+
+---
+### [v2.0.1 Release & Device Verification] - 2026-12-20 01:39:00 IST
+- **Status:** Completed (Published Live & Verified on RMX3780)
+- **Release:** [`v2.0.1`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.1) (Release Title: `v2.0.1`)
+- **Workflow Run:** [Run #50530684839](https://github.com/junksidetm/LongShotPDF/actions/runs/50530684839) (`conclusion: success`)
+- **Deliverable:** `LongShotPDF-v2.0.1.apk` (`12,289,995` bytes)
+- **Device Verification (`95H6KNVWKV6XU8ZT`, Android 15 / RMX3780):** Installed cleanly (`versionName=2.0.1`, `versionCode=9`), cold-launched `MainActivity` (`Status: ok`), `logcat -d -b crash` clean (`0` crashes).
