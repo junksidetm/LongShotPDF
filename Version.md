@@ -28,3 +28,10 @@
     - `ExportScreen` (smart auto-selected mode badge with manual override, Document Name, explained Quality cards).
     - `DoneScreen` (animated checkmark + subtle 0.95s particle confetti burst + haptic feedback + single clean thumb-zone `Open PDF` / `Save to…` / `Share` bar + `Create Another PDF`).
   - **Unit Tests:** `PdfLayoutMathTest.kt` verifying `1080 × 34,842 px` mode recommendation, single-page proportional scaling (`446 × 14,400 pt`), and 90° inverse strip mapping.
+
+---
+### [v2.0.0 Release Verification] - 2026-12-20 00:59:00 IST
+- **Status:** Completed (Published Live on GitHub Releases)
+- **Release:** [`v2.0.0`](https://github.com/junksidetm/LongShotPDF/releases/tag/v2.0.0) (Release Title: `v2.0.0`)
+- **Workflow Run:** [Run #50529467896](https://github.com/junksidetm/LongShotPDF/actions/runs/50529467896) (`testReleaseUnitTest` + `assembleRelease` + `zipalign` + v1/v2/v3 signing passed first try)
+- **Deliverable:** `LongShotPDF-v2.0.0.apk` (`12,289,995` bytes)
